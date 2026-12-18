@@ -30,13 +30,13 @@
   }
   $('search').addEventListener('input', filter);
   $('filter').addEventListener('change', filter);
-  CC.signOut('/student/login.html');
+  CC.signOut('/student/login');
 
   (async () => {
     route();
     try {
       const { user } = await CC.api('/api/auth/me');
-      if (!user) return void (location.href = '/student/login.html');
+      if (!user) return void (location.href = '/student/login');
       if (user.role !== 'student') return void (location.href = '/admin/');
       CC.account(user, 'Student');
       $('welcomeTitle').textContent = 'Welcome, ' + (user.fullName || 'student');
@@ -50,7 +50,7 @@
         : [none(`No certificates yet. They appear here when an institution issues one to ${user.email}. If you expected one, ask them which email address they used.`)]));
       filter();
     } catch (error) {
-      if (error.status === 401) return void (location.href = '/student/login.html');
+      if (error.status === 401) return void (location.href = '/student/login');
       CC.alertBox(msg, error.message, 'bad');
       $('latest').replaceChildren();
       $('certificateList').replaceChildren();

@@ -75,7 +75,7 @@
   if (reset) {
     const token = new URLSearchParams(location.search).get('token') || '';
     if (!/^[a-f0-9]{64}$/i.test(token)) {
-      CC.alertBox(msg, 'This reset link is incomplete or invalid.', 'bad', { href: '/student/forgot-password.html', text: 'Request a new link' });
+      CC.alertBox(msg, 'This reset link is incomplete or invalid.', 'bad', { href: '/student/forgot-password', text: 'Request a new link' });
       reset.hidden = true;
     }
     reset.addEventListener('submit', async event => {
@@ -87,7 +87,7 @@
       msg.replaceChildren();
       try {
         const data = await CC.post('/api/auth/reset-password', { token, password });
-        CC.alertBox(msg, data.message || 'Password saved.', 'ok', { href: '/student/login.html', text: 'Sign in' });
+        CC.alertBox(msg, data.message || 'Password saved.', 'ok', { href: '/student/login', text: 'Sign in' });
         reset.hidden = true;
       } catch (error) { fail(error); } finally { done(); }
     });

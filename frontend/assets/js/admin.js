@@ -8,7 +8,7 @@
   async function api(...args) {
     try { return await CC.api(...args); }
     catch (error) {
-      if (error.status === 401 || error.status === 403) location.href = '/admin/login.html';
+      if (error.status === 401 || error.status === 403) location.href = '/admin/login';
       throw error;
     }
   }
@@ -181,7 +181,7 @@
 
   const refresh = () => Promise.all([overview(), registry(), audit()]);
 
-  CC.signOut('/admin/login.html');
+  CC.signOut('/admin/login');
   $('quickSearch').addEventListener('submit', event => {
     event.preventDefault();
     $('search').value = $('quickInput').value.trim();
@@ -200,7 +200,7 @@
     route();
     try {
       const { user } = await api('/api/auth/me');
-      if (user?.role !== 'admin') return void (location.href = '/admin/login.html');
+      if (user?.role !== 'admin') return void (location.href = '/admin/login');
       CC.account(user, 'Administrator');
       await refresh();
     } catch (error) { say(error.message, 'bad'); }

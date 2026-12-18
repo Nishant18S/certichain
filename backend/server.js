@@ -156,11 +156,20 @@ const publicReadLimiter=rateLimit({
 });
 
 
-app.use('/admin',express.static(path.resolve(__dirname,'../frontend/admin')));
-app.use('/student',express.static(path.resolve(__dirname,'../frontend/student')));
-app.use('/verify',express.static(path.resolve(__dirname,'../frontend/public')));
+// Clean page addresses: /student/login instead of /student/login.html.
+// Old .html links (bookmarks, emails already sent) are redirected and keep their query string.
+app.use((req,res,next)=>{
+ if(!['GET','HEAD'].includes(req.method)||!/\.html$/i.test(req.path))return next();
+ const clean=req.path.replace(/^[\/\\]+/,'/').replace(/\/index\.html$/i,'/').replace(/\.html$/i,'');
+ const q=req.originalUrl.indexOf('?');
+ res.redirect(302,clean+(q<0?'':req.originalUrl.slice(q)));
+});
+const pages={extensions:['html']};
+app.use('/admin',express.static(path.resolve(__dirname,'../frontend/admin'),pages));
+app.use('/student',express.static(path.resolve(__dirname,'../frontend/student'),pages));
+app.use('/verify',express.static(path.resolve(__dirname,'../frontend/public'),pages));
 app.use('/assets',express.static(path.resolve(__dirname,'../frontend/assets')));
-app.use('/',express.static(path.resolve(__dirname,'../frontend')));
+app.use('/',express.static(path.resolve(__dirname,'../frontend'),pages));
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:8*1024*1024},fileFilter:(req,f,cb)=>f.mimetype==='application/pdf'&&f.originalname.toLowerCase().endsWith('.pdf')?cb(null,true):cb(new Error('Only PDF files are accepted'))});
 const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{4,64}$/.test(id);
 const hash=b=>'0x'+crypto.createHash('sha256').update(b).digest('hex');
@@ -305,7 +314,7 @@ app.post('/api/auth/forgot-password',passwordResetLimiter,async(req,res)=>{
    );
 
    const baseUrl=(process.env.PUBLIC_BASE_URL||`http://localhost:${PORT}`).replace(/\/+$/,'');
-   const resetUrl=baseUrl+'/student/reset-password.html?token='+encodeURIComponent(token);
+   const resetUrl=baseUrl+'/student/reset-password?token='+encodeURIComponent(token);
    const safeName=escapeHtml(user.full_name);
 
    try{
