@@ -4,6 +4,7 @@ const express=require('express'),helmet=require('helmet'),session=require('expre
 const MySQLStore=require('express-mysql-session')(session);
 const {rateLimit}=require('express-rate-limit');
 const multer=require('multer'),crypto=require('crypto'),fs=require('fs'),path=require('path'),bcrypt=require('bcryptjs'),QR=require('qrcode');
+const nodemailer=require('nodemailer');
 const {Gateway,Wallets}=require('fabric-network');
 const db=require('./config/db');
 const {requireAuth,requireAdmin}=require('./middleware/auth');
@@ -15,32 +16,37 @@ const WALLET=process.env.FABRIC_WALLET_PATH||path.join(__dirname,'wallet');
 const STORE=path.join(__dirname,'storage','certificates');
 const FABRIC_ENABLED=String(process.env.FABRIC_ENABLED||'true').toLowerCase()!=='false';
 
-// PASSWORD_RESET_IMPLEMENTATION (Brevo HTTP API - works on Render free tier, uses HTTPS port 443)
-async function sendEmail({to,toName,subject,text,html}){
- if(!process.env.BREVO_API_KEY)throw new Error('BREVO_API_KEY is not set');
- if(!process.env.MAIL_FROM)throw new Error('MAIL_FROM is not set');
- const r=await fetch('https://api.brevo.com/v3/smtp/email',{
-  method:'POST',
-  headers:{
-   accept:'application/json',
-   'content-type':'application/json',
-   'api-key':process.env.BREVO_API_KEY
-  },
-  body:JSON.stringify({
-   sender:{name:process.env.MAIL_FROM_NAME||'CertiChain',email:process.env.MAIL_FROM},
-   to:[{email:to,name:toName}],
-   subject,
-   textContent:text,
-   htmlContent:html
-  }),
-  signal:AbortSignal.timeout(15000)
- });
- if(!r.ok){
-  const err=new Error('Brevo API error '+r.status+': '+(await r.text()));
-  err.code='BREVO_API';
-  err.responseCode=r.status;
-  throw err;
+// PASSWORD_RESET_IMPLEMENTATION (SMTP email via nodemailer)
+let mailer;
+function getMailer(){
+ if(!mailer){
+  mailer=nodemailer.createTransport({
+   host:process.env.SMTP_HOST,
+   port:Number(process.env.SMTP_PORT||587),
+   secure:String(process.env.SMTP_SECURE).toLowerCase()==='true',
+   auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS},
+   connectionTimeout:15000,
+   greetingTimeout:15000,
+   socketTimeout:20000
+  });
  }
+ return mailer;
+}
+
+async function sendEmail({to,toName,subject,text,html}){
+ if(!process.env.SMTP_HOST||!process.env.SMTP_USER||!process.env.SMTP_PASS){
+  throw new Error('SMTP_HOST, SMTP_USER or SMTP_PASS is not set');
+ }
+ const fromEmail=process.env.MAIL_FROM||process.env.SMTP_USER;
+ const fromName=process.env.MAIL_FROM_NAME||'CertiChain';
+ const info=await getMailer().sendMail({
+  from:`"${fromName}" <${fromEmail}>`,
+  to:toName?`"${String(toName).replace(/"/g,'')}" <${to}>`:to,
+  subject,
+  text,
+  html
+ });
+ console.log('Password reset email sent:',info.response||info.messageId);
 }
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({
  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
