@@ -16,7 +16,7 @@ const WALLET=process.env.FABRIC_WALLET_PATH||path.join(__dirname,'wallet');
 const STORE=path.join(__dirname,'storage','certificates');
 const FABRIC_ENABLED=String(process.env.FABRIC_ENABLED||'true').toLowerCase()!=='false';
 
-// PASSWORD_RESET_IMPLEMENTATION (SMTP email via nodemailer)
+// PASSWORD_RESET_IMPLEMENTATION (Brevo HTTP API with SMTP fallback)
 let mailer;
 function getMailer(){
  if(!mailer){
@@ -33,12 +33,44 @@ function getMailer(){
  return mailer;
 }
 
+// Mail provider: Brevo HTTPS API when BREVO_API_KEY is set (works on Render free tier,
+// which blocks SMTP ports), otherwise falls back to SMTP (works locally).
 async function sendEmail({to,toName,subject,text,html}){
- if(!process.env.SMTP_HOST||!process.env.SMTP_USER||!process.env.SMTP_PASS){
-  throw new Error('SMTP_HOST, SMTP_USER or SMTP_PASS is not set');
- }
  const fromEmail=process.env.MAIL_FROM||process.env.SMTP_USER;
  const fromName=process.env.MAIL_FROM_NAME||'CertiChain';
+ if(!fromEmail)throw new Error('MAIL_FROM is not set');
+
+ if(process.env.BREVO_API_KEY){
+  const r=await fetch('https://api.brevo.com/v3/smtp/email',{
+   method:'POST',
+   headers:{
+    accept:'application/json',
+    'content-type':'application/json',
+    'api-key':process.env.BREVO_API_KEY
+   },
+   body:JSON.stringify({
+    sender:{name:fromName,email:fromEmail},
+    to:[{email:to,name:toName}],
+    subject,
+    textContent:text,
+    htmlContent:html
+   }),
+   signal:AbortSignal.timeout(15000)
+  });
+  const body=await r.text();
+  if(!r.ok){
+   const err=new Error('Brevo API error '+r.status+': '+body);
+   err.code='BREVO_API';
+   err.responseCode=r.status;
+   throw err;
+  }
+  console.log('Password reset email sent via Brevo:',body);
+  return;
+ }
+
+ if(!process.env.SMTP_HOST||!process.env.SMTP_USER||!process.env.SMTP_PASS){
+  throw new Error('No mail provider configured: set BREVO_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS');
+ }
  const info=await getMailer().sendMail({
   from:`"${fromName}" <${fromEmail}>`,
   to:toName?`"${String(toName).replace(/"/g,'')}" <${to}>`:to,
@@ -46,7 +78,7 @@ async function sendEmail({to,toName,subject,text,html}){
   text,
   html
  });
- console.log('Password reset email sent:',info.response||info.messageId);
+ console.log('Password reset email sent via SMTP:',info.response||info.messageId);
 }
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({
  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
