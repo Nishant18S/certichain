@@ -1,5 +1,5 @@
 (() => {
-  const { $, el, icon, seal } = CC;
+  const { $, el, icon } = CC;
   const form = $('verifyForm'), idInput = $('certificateId'), pdfInput = $('certificatePdf');
   const result = $('verificationResult'), error = $('fileError');
   const file = CC.fileField(pdfInput, text => { error.textContent = text; });
@@ -7,7 +7,7 @@
   /* What each API status means, in plain words */
   const VERDICTS = {
     VALID: ['', 'check', 'This certificate is genuine', 'The PDF you uploaded is identical to the one that was issued.'],
-    RECORDED: ['note', 'help', 'Record found', 'This ID is on the ledger and has not been revoked. To confirm that a document is the original, add its PDF and verify again.'],
+    RECORDED: ['warn', 'help', 'Record found', 'This ID is on the ledger and has not been revoked. To confirm that a document is the original, add its PDF and verify again.'],
     HASH_MISMATCH: ['bad', 'warn', 'This PDF does not match', 'The ID is on the ledger, but the file you uploaded is not the one that was issued. It may have been edited or saved again.'],
     REVOKED: ['bad', 'ban', 'This certificate was revoked', 'The institution has withdrawn it. It should not be accepted.'],
     NOT_FOUND: ['bad', 'warn', 'No record of this ID', 'Nothing was issued under this ID. Check it for typing mistakes, then ask the institution.']
@@ -34,17 +34,11 @@
   function show(data, id) {
     const status = String(data.status || '').toUpperCase();
     const known = VERDICTS[status];
-    result.replaceChildren(known ? verdict(...known) : verdict('note', 'help', 'Result unclear', data.message || 'The server returned a result this page does not recognise.'));
+    result.replaceChildren(known ? verdict(...known) : verdict('warn', 'help', 'Result unclear', data.message || 'The server returned a result this page does not recognise.'));
 
     const record = data.record || data;
     if (status !== 'NOT_FOUND' && record.documentHash) {
-      const body = el('div', { class: 'result-body' });
-      const voided = status === 'REVOKED';
-      const seals = el('div', { class: 'seals' }, el('figure', {},
-        seal(record.documentHash, { voided, draw: true, label: 'Seal of the issued document' }), el('figcaption', {}, 'Issued document')));
-      if (data.uploadedHash) seals.append(el('figure', {},
-        seal(data.uploadedHash, { draw: true, label: 'Seal of your PDF' }), el('figcaption', {}, 'Your PDF')));
-      body.append(seals);
+      const body = el('div', { class: 'card' }, el('h3', { style: 'font-size:1.35rem' }, 'Certificate record'));
 
       const facts = el('dl', { class: 'facts' });
       fact(facts, 'Certificate', data.metadata?.title);

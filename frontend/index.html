@@ -4,10 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Verify academic certificates against their blockchain record, by certificate ID or by the original PDF.">
-  <title>CertiChain | Check that a certificate is real</title>
+  <meta name="description" content="CertiChain securely issues, manages and verifies academic certificates using blockchain technology.">
+  <title>CertiChain | Academic credentials you can trust</title>
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="/assets/app.css">
 </head>
@@ -15,11 +14,13 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-head">
     <div class="wrap">
-      <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="32" height="32">CertiChain</a>
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">C</span><span><b>CertiChain</b><small>Academic credentials</small></span></a>
       <nav class="site-nav" id="siteNav" aria-label="Main">
-        <a href="/verify/">Verify a certificate</a>
-        <a href="/student/login.html">Students</a>
-        <a href="/admin/login.html">Administrators</a>
+        <a href="/" aria-current="page">Home</a>
+        <a href="/#how-it-works">How it works</a>
+        <a href="/verify/">Verify certificate</a>
+        <a href="/student/login.html">Student portal</a>
+        <a class="btn" href="/admin/login.html">Administrator</a>
       </nav>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Use dark theme"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
       <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="siteNav"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg></button>
@@ -29,79 +30,77 @@
   <main id="main">
     <section class="hero">
       <div class="wrap">
-        <div class="hero-copy">
-          <h1>Check that a certificate is real</h1>
-          <p>Every certificate issued through CertiChain is recorded on a blockchain ledger. Look one up by its ID, then add the PDF to confirm nothing in it has changed.</p>
-          <form class="lookup" action="/verify/" method="get">
-            <label for="heroId">Certificate ID</label>
-            <div>
-              <input class="input" id="heroId" name="id" placeholder="CERT-2026-001" autocomplete="off" autocapitalize="characters" spellcheck="false" pattern="[A-Za-z0-9_\-]{4,64}" title="4 to 64 letters, numbers, hyphens or underscores" required>
-              <button class="btn" type="submit">Verify</button>
-            </div>
-          </form>
-          <p class="hint">You don’t need an account.</p>
-        </div>
-
-        <figure class="sample">
-          <div class="paper">
-            <div id="sampleSeal"></div>
-            <label for="sampleName">Sample certificate, awarded to</label>
-            <input id="sampleName" value="Ananya Rao" maxlength="32" autocomplete="off" spellcheck="false">
-            <p>Bachelor of Science</p>
-            <span class="mono muted" id="sampleHash"></span>
+        <div>
+          <p class="kicker">Blockchain-based academic credentials</p>
+          <h1>Credentials that stand the test of <em>trust.</em></h1>
+          <p class="hero-text">A secure and transparent way to issue, manage and verify academic certificates. Built to make every credential easier to trust.</p>
+          <div class="row">
+            <a class="btn gold" href="/verify/">Verify a certificate <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></a>
+            <a class="btn ghost" href="/student/login.html">Student portal</a>
           </div>
-          <figcaption>Try editing the name. The seal is drawn from the document’s SHA-256 fingerprint, so any change gives a different one.</figcaption>
-        </figure>
+          <p class="hero-note"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg>Independent verification with tamper-evident records</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="cert-paper">
+            <div class="line"><span>Academic credential</span><span class="seal">CC</span></div>
+            <p class="type">Certificate of Achievement</p>
+            <p class="name">Academic<br>Excellence</p>
+            <p class="sub">A record of learning and accomplishment</p>
+            <p class="sign">Institutional authority</p>
+          </div>
+          <div class="proof"><span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#tick"></use></svg></span><div><b>Integrity protected</b><small>SHA-256 document hash</small></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="how-it-works">
+      <div class="wrap">
+        <div><p class="kicker">The foundation of CertiChain</p><h2>Built around verifiable trust.</h2></div>
+        <ul>
+          <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#blocks"></use></svg><div><b>Hyperledger Fabric</b><small>Issued records go on a permissioned ledger</small></div></li>
+          <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#hash"></use></svg><div><b>SHA-256</b><small>Any change to the PDF is detected</small></div></li>
+          <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#qr"></use></svg><div><b>QR access</b><small>Scan a code to open the record</small></div></li>
+        </ul>
       </div>
     </section>
 
     <section class="section">
       <div class="wrap">
-        <h2>How a certificate gets checked</h2>
-        <ol class="steps">
-          <li><h3>The institution issues it</h3><p>An administrator uploads the original PDF and gives it an ID.</p></li>
-          <li><h3>Its fingerprint goes on the ledger</h3><p>CertiChain records the PDF’s SHA-256 hash, the issuer and the date. The document itself is not published.</p></li>
-          <li><h3>Anyone can compare</h3><p>Upload a copy and its hash is compared with the ledger. One changed character is enough to fail.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="wrap">
-        <h2>What the result tells you</h2>
-        <dl class="outcomes">
-          <div><dt class="status"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg>Genuine</dt><dd>Your PDF is identical to the one the institution issued.</dd></div>
-          <div><dt class="status note"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#help"></use></svg>Record found</dt><dd>The ID exists and is active. Add the PDF to confirm the document too.</dd></div>
-          <div><dt class="status bad"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#warn"></use></svg>Does not match</dt><dd>The ID exists, but your PDF is not the file that was issued.</dd></div>
-          <div><dt class="status bad"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ban"></use></svg>Revoked</dt><dd>The institution has withdrawn the certificate.</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="wrap doors">
-        <div class="door lead">
-          <h2>Students</h2>
-          <p>Find every certificate issued to your email address. Download the PDF, or share a link or QR code that an employer can check.</p>
-          <a class="btn" href="/student/login.html">Open student portal</a>
+        <div class="section-head">
+          <div><p class="kicker">Access the platform</p><h2>One platform. Three ways to connect.</h2></div>
+          <p>Choose the workspace that matches what you need to do.</p>
         </div>
-        <div class="door">
-          <h2>Administrators</h2>
-          <p>Issue certificates, revoke them when needed and see who did what.</p>
-          <a class="btn plain" href="/admin/login.html">Administrator sign in</a>
+        <div class="portals">
+          <a class="portal" href="/admin/login.html"><span class="mark"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#building"></use></svg></span><h3>Administrator</h3><p>Issue academic credentials, manage certificate records, revoke credentials and review audit activity.</p><b>Access administration <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></b></a>
+          <a class="portal" href="/student/login.html"><span class="mark"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cap"></use></svg></span><h3>Student portal</h3><p>Access your academic certificates, review their status and download available documents.</p><b>Access student portal <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></b></a>
+          <a class="portal" href="/verify/"><span class="mark"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg></span><h3>Public verification</h3><p>Check a certificate using its unique ID or upload the original PDF for document hash verification.</p><b>Verify a credential <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></b></a>
         </div>
       </div>
     </section>
+
+    <div class="wrap">
+      <section class="cta">
+        <div><h2>Have a certificate to check?</h2><p>Verify it with confidence. You don’t need an account.</p></div>
+        <a class="btn gold" href="/verify/">Start verification <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></a>
+      </section>
+    </div>
   </main>
 
   <footer class="site-foot">
-    <div class="wrap">
-      <p>CertiChain issues, stores and verifies academic certificates on a blockchain ledger.</p>
-      <nav aria-label="Footer"><a href="/verify/">Verify</a><a href="/student/login.html">Students</a><a href="/admin/login.html">Administrators</a></nav>
+    <div class="wrap cols">
+      <div class="about">
+        <a class="brand" href="/"><span class="mark" aria-hidden="true">C</span><span><b>CertiChain</b><small>Academic credentials</small></span></a>
+        <p>Blockchain-Based Academic Certificate Authentication and Management System.</p>
+      </div>
+      <nav aria-label="Platform"><h2>Platform</h2><ul>
+        <li><a href="/">Home</a></li><li><a href="/#how-it-works">How it works</a></li><li><a href="/verify/">Verify certificate</a></li></ul></nav>
+      <nav aria-label="Access"><h2>Access</h2><ul>
+        <li><a href="/student/login.html">Student sign in</a></li><li><a href="/student/login.html#register">Create student account</a></li><li><a href="/admin/login.html">Administrator</a></li></ul></nav>
+      <div class="plain"><h2>Built with</h2><ul><li>Hyperledger Fabric ledger</li><li>SHA-256 document hashing</li><li>QR code verification</li></ul></div>
     </div>
+    <div class="base"><div class="wrap"><p>© 2026 CertiChain. Academic credentials, made verifiable.</p></div></div>
   </footer>
 
   <script src="/assets/js/core.js"></script>
-  <script src="/assets/js/home.js"></script>
 </body>
 </html>

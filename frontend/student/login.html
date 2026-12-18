@@ -4,37 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <title>Student sign in | CertiChain</title>
+  <title>Student access | CertiChain</title>
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="/assets/app.css">
 </head>
-<body class="has-side">
+<body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-head">
     <div class="wrap">
-      <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="32" height="32">CertiChain</a>
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">C</span><span><b>CertiChain</b><small>Academic credentials</small></span></a>
       <nav class="site-nav" id="siteNav" aria-label="Main">
-        <a href="/verify/">Verify a certificate</a>
-        <a href="/student/login.html" aria-current="page">Students</a>
-        <a href="/admin/login.html">Administrators</a>
+        <a href="/">Home</a>
+        <a href="/#how-it-works">How it works</a>
+        <a href="/verify/">Verify certificate</a>
+        <a href="/student/login.html" aria-current="page">Student portal</a>
+        <a class="btn" href="/admin/login.html">Administrator</a>
       </nav>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Use dark theme"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
       <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="siteNav"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg></button>
     </div>
   </header>
 
-  <main id="main" class="auth">
-    <aside class="auth-side">
-      <div data-seal="3e90a7d41bc85f2260e7198fd3ab4c07" style="display:contents"></div>
-      <p>Share a link, and an employer can check your certificate in seconds.</p>
-    </aside>
-    <div class="auth-box">
-      <header>
-        <h1 id="formTitle">Sign in to your certificates</h1>
-        <p id="formDescription">See, download and share the certificates issued to you.</p>
-      </header>
+  <main id="main" class="wrap auth">
+    <section class="auth-intro">
+      <p class="kicker">Student access</p>
+      <h1>Your achievements, <em>verified for life.</em></h1>
+      <p>Access your academic credentials in one place. View certificate records, verify authenticity on the blockchain and securely download available documents.</p>
+      <ul><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg>Access your issued certificates</li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg>Verify credentials through blockchain records</li><li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg>Download available certificate PDFs</li></ul>
+    </section>
+    <section class="card auth-card">
+      <span class="mark" aria-hidden="true">C</span>
+      <div><p class="kicker" id="formKicker">Student account</p><h2 id="formTitle">Welcome back</h2><p class="muted" id="formDescription">Sign in to access your academic credentials.</p></div>
       <div class="tabs" role="tablist" aria-label="Student account">
         <button type="button" role="tab" id="loginTab" aria-controls="studentForm" aria-selected="true">Sign in</button>
         <button type="button" role="tab" id="regTab" aria-controls="studentForm" aria-selected="false">Create account</button>
@@ -47,7 +48,7 @@
           </div>
           <div class="field">
             <label for="email">Email address</label>
-            <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="username" maxlength="190" required>
+            <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="username" maxlength="190" placeholder="you@example.com" required>
           </div>
           <div class="field" id="studentWrap" hidden>
             <label for="studentId">Student ID (optional)</label>
@@ -61,17 +62,25 @@
             </div>
             <small id="passwordHint" hidden>At least 8 characters.</small>
           </div>
-          <button class="btn full" id="submitButton" type="submit">Sign in</button>
+          <button class="btn full" id="submitButton" type="submit"><span id="submitText">Sign in</span></button>
       </form>
-      <div class="auth-foot"><p>Work for an institution? <a href="/admin/login.html">Administrator sign in</a></p></div>
-    </div>
+      <div class="auth-more"><p>Institution administrator? <a href="/admin/login.html">Admin access</a></p></div>
+    </section>
   </main>
 
   <footer class="site-foot">
-    <div class="wrap">
-      <p>CertiChain issues, stores and verifies academic certificates on a blockchain ledger.</p>
-      <nav aria-label="Footer"><a href="/verify/">Verify</a><a href="/student/login.html">Students</a><a href="/admin/login.html">Administrators</a></nav>
+    <div class="wrap cols">
+      <div class="about">
+        <a class="brand" href="/"><span class="mark" aria-hidden="true">C</span><span><b>CertiChain</b><small>Academic credentials</small></span></a>
+        <p>Blockchain-Based Academic Certificate Authentication and Management System.</p>
+      </div>
+      <nav aria-label="Platform"><h2>Platform</h2><ul>
+        <li><a href="/">Home</a></li><li><a href="/#how-it-works">How it works</a></li><li><a href="/verify/">Verify certificate</a></li></ul></nav>
+      <nav aria-label="Access"><h2>Access</h2><ul>
+        <li><a href="/student/login.html">Student sign in</a></li><li><a href="/student/login.html#register">Create student account</a></li><li><a href="/admin/login.html">Administrator</a></li></ul></nav>
+      <div class="plain"><h2>Built with</h2><ul><li>Hyperledger Fabric ledger</li><li>SHA-256 document hashing</li><li>QR code verification</li></ul></div>
     </div>
+    <div class="base"><div class="wrap"><p>© 2026 CertiChain. Academic credentials, made verifiable.</p></div></div>
   </footer>
 
   <script src="/assets/js/core.js"></script>

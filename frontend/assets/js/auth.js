@@ -36,11 +36,12 @@
       $('fullName').required = value;
       $('forgotLink').hidden = value;
       $('password').autocomplete = value ? 'new-password' : 'current-password';
-      $('formTitle').textContent = value ? 'Create your student account' : 'Sign in to your certificates';
+      $('formKicker').textContent = value ? 'New student account' : 'Student account';
+      $('formTitle').textContent = value ? 'Create your account' : 'Welcome back';
       $('formDescription').textContent = value
         ? 'Use the email address your institution has for you, so your certificates appear.'
-        : 'See, download and share the certificates issued to you.';
-      $('submitButton').textContent = value ? 'Create account' : 'Sign in';
+        : 'Sign in to access your academic credentials.';
+      $('submitText').textContent = value ? 'Create account' : 'Sign in';
       msg.replaceChildren();
     };
     tabs.forEach((tab, i) => {

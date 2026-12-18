@@ -4,63 +4,86 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <title>Overview | CertiChain administration</title>
+  <title>Dashboard overview | CertiChain</title>
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="/assets/app.css">
 </head>
-<body class="admin">
+<body class="app">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="admin-top">
-    <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="32" height="32">CertiChain</a>
-    <button class="icon-btn" type="button" data-theme-toggle aria-label="Use dark theme"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
-    <button class="icon-btn sign-out" type="button" aria-label="Sign out" title="Sign out"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#out"></use></svg></button>
-  </header>
-  <nav class="admin-nav" aria-label="Administration">
-    <a href="#dashboard" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#grid"></use></svg>Overview</a>
-    <a href="#issue"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg>Issue</a>
-    <a href="#registry"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#list"></use></svg>Certificates</a>
-    <a href="#audit"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#clock"></use></svg>Activity</a>
-    <div class="admin-who">
-      <span id="who">Checking your session…</span>
-      <button class="btn plain small sign-out" type="button"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#out"></use></svg>Sign out</button>
+  <aside class="side" id="sidebar" aria-label="Sidebar">
+    <div class="side-brand">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">C</span><span><b>CertiChain</b><small>Administration</small></span></a>
+      <button class="icon-btn side-close" id="drawerClose" type="button" aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg></button>
     </div>
-  </nav>
+    <nav aria-label="Administration">
+      <p>Workspace</p>
+      <a href="#dashboard"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#grid"></use></svg><span>Overview</span></a>
+      <a href="#issue"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg><span>Issue certificate</span></a>
+      <a href="#registry"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#list"></use></svg><span>Certificate registry</span></a>
+      <a href="#audit"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#clock"></use></svg><span>Audit explorer</span></a>
+      <p>Public site</p>
+      <a href="/verify/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg><span>Verify certificate</span></a>
+      <a href="/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#home"></use></svg><span>Home page</span></a>
+    </nav>
+    <div class="side-foot">
+      <button class="sign-out" type="button"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#out"></use></svg><span>Sign out</span></button>
+      <button class="collapse" id="collapse" type="button"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#panel"></use></svg><span>Collapse sidebar</span></button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <header class="topbar">
+    <button class="icon-btn drawer-btn" id="drawerOpen" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg></button>
+    <div class="where"><small>Administration</small><b id="viewName">Overview</b></div>
+    <form class="quick" id="quickSearch" role="search"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg><input class="input" id="quickInput" type="search" placeholder="Search certificates" aria-label="Search certificates by ID or issuer"></form>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Use dark theme"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
+    <details class="account">
+      <summary aria-label="Account menu"><span class="mark" data-user="initial" aria-hidden="true">C</span><span><b data-user="name">Loading…</b><small data-user="email"></small></span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#down"></use></svg></summary>
+      <div class="menu">
+        <p>Signed in as <b data-user="email"></b></p>
+        <a href="#issue"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg>Issue certificate</a>
+        <button class="sign-out" type="button"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#out"></use></svg>Sign out</button>
+      </div>
+    </details>
+  </header>
 
   <main id="main" tabindex="-1">
     <div id="msg" role="status"></div>
 
     <section class="view" data-view="dashboard">
       <div class="view-head">
-        <h1 tabindex="-1">Overview</h1>
-        <a class="btn small" href="#issue"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg>Issue certificate</a>
+        <div><h1 tabindex="-1">Dashboard overview</h1><p>Monitor academic credentials and manage blockchain records.</p></div>
+        <div class="row"><button class="btn plain small" id="refresh" type="button"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#refresh"></use></svg>Refresh</button><a class="btn small" href="#issue"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg>Issue certificate</a></div>
       </div>
-      <dl class="figures">
-        <div><dt>Certificates issued</dt><dd id="total">–</dd></div>
-        <div><dt>Active</dt><dd id="active">–</dd></div>
-        <div><dt>Revoked</dt><dd id="revoked">–</dd></div>
-        <div><dt>Assigned to a student</dt><dd id="mapped">–</dd></div>
+      <dl class="stats">
+        <div class="stat"><dt>Total certificates<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#file"></use></svg></dt><dd id="total">–</dd><dd style="font:inherit;line-height:1"><small>Recorded on the ledger</small></dd></div>
+        <div class="stat"><dt>Active credentials<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg></dt><dd id="active">–</dd><dd style="font:inherit;line-height:1"><small>Currently valid records</small></dd></div>
+        <div class="stat"><dt>Revoked credentials<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ban"></use></svg></dt><dd id="revoked">–</dd><dd style="font:inherit;line-height:1"><small>Revocation recorded</small></dd></div>
+        <div class="stat"><dt>Student mappings<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#user"></use></svg></dt><dd id="mapped">–</dd><dd style="font:inherit;line-height:1"><small>Certificates linked to a student</small></dd></div>
       </dl>
-      <div class="charts">
-        <section class="panel"><h2>Issued each month</h2><div id="monthly" class="muted">Loading…</div></section>
-        <section class="panel"><h2>Active and revoked</h2><div id="statusChart" class="muted">Loading…</div></section>
+      <div class="pair">
+        <section class="card"><div class="card-head"><div><p class="kicker">Ledger activity</p><h2>Certificate issuance</h2></div></div><div id="monthly" class="muted">Loading…</div></section>
+        <section class="card"><div class="card-head"><div><p class="kicker">Current distribution</p><h2>Certificate status</h2></div></div><div id="statusChart" class="muted">Loading…</div></section>
       </div>
-      <section class="panel"><h2>Recently issued</h2><ul class="recent" id="recent"><li class="muted">Loading…</li></ul></section>
+      <div class="pair even">
+        <section class="card"><div class="card-head"><div><p class="kicker">Latest records</p><h2>Recently issued</h2></div><a class="text-btn" href="#registry" style="display:inline-flex;align-items:center;text-decoration:none">View all</a></div><ul class="list" id="recent"><li class="muted">Loading…</li></ul></section>
+        <section class="card"><div class="card-head"><div><p class="kicker">Activity log</p><h2>Recent activity</h2></div><a class="text-btn" href="#audit" style="display:inline-flex;align-items:center;text-decoration:none">View all</a></div><ul class="list events" id="latest"><li class="muted">Loading…</li></ul></section>
+      </div>
     </section>
 
     <section class="view" data-view="issue" hidden>
-      <div class="view-head"><div><h1 tabindex="-1">Issue a certificate</h1><p>The PDF’s fingerprint is recorded on the ledger and cannot be edited later.</p></div></div>
-      <form class="panel form two issue" id="issueForm">
+      <div class="view-head"><div><h1 tabindex="-1">Issue a certificate</h1><p>Register a certificate and securely store its original PDF.</p></div></div>
+      <form class="card two" id="issueForm" style="max-width:900px">
         <div class="field">
           <label for="issueId">Certificate ID</label>
-          <input class="input" id="issueId" name="certificateId" placeholder="CERT-2026-005" autocomplete="off" autocapitalize="characters" spellcheck="false" pattern="[A-Za-z0-9_\-]{4,64}" title="4 to 64 letters, numbers, hyphens or underscores" required>
+          <input class="input" id="issueId" name="certificateId" placeholder="e.g. CERT-2026-005" autocomplete="off" autocapitalize="characters" spellcheck="false" pattern="[A-Za-z0-9_\-]{4,64}" title="4 to 64 letters, numbers, hyphens or underscores" required>
           <small>Letters, numbers, hyphens and underscores.</small>
         </div>
         <div class="field">
           <label for="issueEmail">Student email</label>
-          <input class="input" id="issueEmail" name="studentEmail" type="email" inputmode="email" autocomplete="off" required>
-          <small>The student sees it when they sign in with this address.</small>
+          <input class="input" id="issueEmail" name="studentEmail" type="email" inputmode="email" autocomplete="off" placeholder="student@example.com" required>
+          <small>The student signs in with this address to see it.</small>
         </div>
         <div class="field">
           <label for="issueTitle">Certificate title</label>
@@ -68,31 +91,31 @@
         </div>
         <div class="field">
           <label for="issueInstitution">Institution</label>
-          <input class="input" id="issueInstitution" name="institution" autocomplete="organization" required>
+          <input class="input" id="issueInstitution" name="institution" autocomplete="organization" placeholder="Institution name" required>
         </div>
         <div class="field span">
-          <label for="issuePdf">Certificate PDF</label>
+          <label for="issuePdf">Original certificate PDF</label>
           <label class="drop">
               <input id="issuePdf" name="certificate" type="file" accept="application/pdf,.pdf" aria-describedby="issueFileError" required>
               <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#file"></use></svg>
-              <span><b>Choose the original PDF</b><small>PDF, up to 8 MB</small></span>
+              <span><b>Choose or drop the original PDF</b><small>PDF, up to 8 MB</small></span>
             </label>
-            <button class="link-btn drop-clear" type="button" hidden>Remove file</button>
-            <small class="status bad" id="issueFileError" role="alert"></small>
+            <button class="text-btn drop-clear" type="button" hidden>Remove file</button>
+            <small class="status" id="issueFileError" role="alert"></small>
         </div>
-        <div class="span"><button class="btn" id="issueButton" type="submit">Issue certificate</button></div>
+        <div class="span form-foot"><p class="hint">The PDF’s SHA-256 hash is recorded on the ledger and cannot be edited later.</p><button class="btn" id="issueButton" type="submit">Issue certificate</button></div>
       </form>
     </section>
 
     <section class="view" data-view="registry" hidden>
-      <div class="view-head"><h1 tabindex="-1">Certificates</h1></div>
-      <div class="filters">
-        <div class="field"><label for="search">Search by ID or issuer</label><input class="input" id="search" type="search" autocomplete="off"></div>
-        <div class="field"><label for="filter">Status</label><select class="input" id="filter"><option value="all">All</option><option value="active">Active</option><option value="revoked">Revoked</option></select></div>
-      </div>
-      <div class="panel">
+      <div class="view-head"><div><h1 tabindex="-1">Certificate registry</h1><p>Search, review and manage issued credentials.</p></div><a class="btn small" href="#issue"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg>Issue certificate</a></div>
+      <div class="card">
+        <div class="filters">
+          <div class="field"><label for="search">Search by ID or issuer</label><input class="input" id="search" type="search" autocomplete="off"></div>
+          <div class="field"><label for="filter">Status</label><select class="input" id="filter"><option value="all">All statuses</option><option value="active">Active</option><option value="revoked">Revoked</option></select></div>
+        </div>
         <table class="records">
-          <thead><tr><th scope="col">Certificate ID</th><th scope="col">Issued</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+          <thead><tr><th scope="col">Certificate ID</th><th scope="col">Issue date</th><th scope="col">Ledger status</th><th scope="col">Actions</th></tr></thead>
           <tbody id="rows"><tr><td class="empty none" colspan="4">Loading certificates…</td></tr></tbody>
         </table>
         <div class="pager" id="pager" hidden>
@@ -103,10 +126,15 @@
     </section>
 
     <section class="view" data-view="audit" hidden>
-      <div class="view-head"><div><h1 tabindex="-1">Activity</h1><p>The last 100 actions taken by administrators. For ledger transactions, open a certificate’s history.</p></div></div>
-      <div class="panel"><ul class="events" id="events"><li class="muted">Loading…</li></ul></div>
+      <div class="view-head"><div><h1 tabindex="-1">Audit explorer</h1><p>The last 100 administrator actions. For ledger transactions, open a certificate’s history in the registry.</p></div></div>
+      <div class="card"><ul class="list events wide" id="events"><li class="muted">Loading…</li></ul></div>
     </section>
   </main>
+
+  <footer class="app-foot">
+    <span>© 2026 CertiChain. Academic credentials, made verifiable.</span>
+    <nav aria-label="Footer"><a href="/">Home</a><a href="/verify/">Verify certificate</a></nav>
+  </footer>
 
   <dialog id="revokeDialog" aria-labelledby="revokeHeading">
     <h2 id="revokeHeading">Revoke this certificate?</h2>
@@ -117,7 +145,6 @@
       <button class="btn danger" type="button" id="revokeConfirm">Revoke certificate</button>
     </div>
   </dialog>
-
   <dialog id="historyDialog" aria-labelledby="historyHeading">
     <h2 id="historyHeading">Ledger history</h2>
     <p class="muted" id="historyId"></p>
@@ -126,6 +153,7 @@
   </dialog>
 
   <script src="/assets/js/core.js"></script>
+  <script src="/assets/js/shell.js"></script>
   <script src="/assets/js/admin.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Shared helpers for every page: DOM, API calls, seals, file fields, menu. */
+/* Shared helpers for every page: DOM, API calls, file fields, menu. */
 const CC = (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -19,8 +19,7 @@ const CC = (() => {
     span.innerHTML = `<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#${name}"></use></svg>`;
     return span.content.firstChild;
   }
-  const status = (kind, text) =>
-    el('span', { class: 'status ' + kind }, icon(kind === 'bad' ? 'ban' : kind === 'note' ? 'help' : 'check'), text);
+  const status = (kind, text) => el('span', { class: 'pill ' + kind }, text);
 
   function alertBox(target, text, kind = 'ok', link) {
     target.replaceChildren(el('div', { class: 'alert ' + kind }, icon(kind === 'bad' ? 'warn' : 'check'),
@@ -60,42 +59,6 @@ const CC = (() => {
     return d.toLocaleString(undefined, withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' });
   }
 
-  /* A seal is engraved-style linework drawn from a SHA-256 hash.
-     The same hash always gives the same seal; a different hash gives a different one. */
-  function seal(hash, { label, voided = false, muted = false, draw = false } = {}) {
-    const hex = String(hash || '').replace(/^0x/i, '').replace(/[^0-9a-f]/gi, '').padEnd(64, '0');
-    const byte = i => parseInt(hex.substr((i % 32) * 2, 2), 16);
-    const pick = (i, min, max) => min + (byte(i) % (max - min + 1));
-    const band = (radius, depth, petals, strands, wobble, turn) => {
-      const steps = Math.max(150, petals * 14);
-      let d = '';
-      for (let s = 0; s < strands; s++) {
-        const phase = (s / strands) * Math.PI * 2;
-        for (let i = 0; i <= steps; i++) {
-          const t = (i / steps) * Math.PI * 2;
-          const r = radius + depth * Math.cos(petals * t + phase) * (1 + .35 * Math.cos(wobble * t + turn));
-          d += (i ? 'L' : 'M') + (100 + r * Math.cos(t + turn)).toFixed(1) + ' ' + (100 + r * Math.sin(t + turn)).toFixed(1);
-        }
-      }
-      return d;
-    };
-    const turn = i => (byte(i) / 255) * Math.PI * 2;
-    const paths = [
-      ['a', band(85, 9, pick(0, 14, 30), pick(1, 4, 6), pick(2, 2, 8), turn(3))],
-      ['b', band(62, 12, pick(4, 6, 15), pick(5, 5, 8), pick(6, 2, 6), turn(7))],
-      ['a', band(36, 13, pick(8, 4, 11), pick(9, 5, 8), pick(10, 2, 5), turn(11))],
-      ['b', band(13, 8, pick(12, 3, 8), pick(13, 3, 5), pick(14, 1, 4), turn(15))]
-    ];
-    const t = document.createElement('template');
-    t.innerHTML = `<svg class="seal${voided || muted ? ' void' : ''}${draw ? ' draw' : ''}" viewBox="0 0 200 200">` +
-      paths.map(([c, d]) => `<path class="${c}" pathLength="1" d="${d}"/>`).join('') +
-      (voided ? '<path class="strike" d="M22 178 178 22"/>' : '') + '</svg>';
-    const svg = t.content.firstChild;
-    if (label) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label); }
-    else svg.setAttribute('aria-hidden', 'true');
-    return svg;
-  }
-
   /* PDF picker: name + size feedback, drag and drop, and the same limits the server enforces */
   function fileField(input, onError) {
     const box = input.closest('.drop');
@@ -124,7 +87,6 @@ const CC = (() => {
   }
 
   /* Every page */
-  document.querySelectorAll('[data-seal]').forEach(node => node.append(seal(node.dataset.seal)));
   document.querySelectorAll('[data-reveal]').forEach(button => button.addEventListener('click', () => {
     const input = $(button.dataset.reveal), show = input.type === 'password';
     input.type = show ? 'text' : 'password';
@@ -144,5 +106,5 @@ const CC = (() => {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); menu.focus(); } });
     document.addEventListener('click', e => { if (!e.composedPath().includes(menu.closest('.site-head'))) set(false); });
   }
-  return { $, el, icon, status, alertBox, api, post, busy, date, seal, fileField };
+  return { $, el, icon, status, alertBox, api, post, busy, date, fileField };
 })();

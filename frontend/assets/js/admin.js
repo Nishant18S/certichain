@@ -1,7 +1,7 @@
 (() => {
   const { $, el, icon } = CC;
   const msg = $('msg');
-  const VIEWS = { dashboard: 'Overview', issue: 'Issue certificate', registry: 'Certificates', audit: 'Activity' };
+  const VIEWS = { dashboard: 'Dashboard overview', issue: 'Issue certificate', registry: 'Certificate registry', audit: 'Audit explorer' };
   let page = 1, request = 0;
 
   /* Any expired session goes back to sign-in */
@@ -19,20 +19,7 @@
   const state = revoked => revoked ? CC.status('bad', 'Revoked') : CC.status('', 'Active');
   const failed = (target, error) => CC.alertBox(target, error.message, 'bad');
 
-  /* Views: #dashboard, #issue, #registry, #audit */
-  function route(focus) {
-    const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'dashboard';
-    document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== name; });
-    document.querySelectorAll('.admin-nav a').forEach(a =>
-      a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    document.title = VIEWS[name] + ' | CertiChain administration';
-    if (focus) {
-      if (focus !== 'keep') msg.replaceChildren();
-      document.querySelector(`[data-view=${name}] h1`).focus({ preventScroll: true });
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-  }
-  window.addEventListener('hashchange', () => route(true));
+  const route = CC.shell(VIEWS, 'dashboard', msg);
 
   /* Overview */
   function monthBars(monthly) {
@@ -53,15 +40,19 @@
         el('span', {}, label(d, { month: months.length > 8 ? 'narrow' : 'short' }), el('span', { class: 'sr' }, ' ' + label(d, { year: 'numeric' })))))),
       el('p', { class: 'hint', style: 'margin-top:12px' }, `${label(months[0][0], { month: 'long', year: 'numeric' })} to ${label(months.at(-1)[0], { month: 'long', year: 'numeric' })}`));
   }
-  function statusSplit({ active, revoked }) {
-    const total = active + revoked;
+  function statusDonut({ active, revoked }) {
+    const total = active + revoked, ring = 2 * Math.PI * 60;
+    const gap = active && revoked ? 3 : 0, length = n => Math.max(0, n / total * ring - gap);
     const pct = n => total ? ` (${Math.round(n / total * 100)}%)` : '';
-    $('statusChart').replaceChildren(
-      total ? el('div', { class: 'split', 'aria-hidden': 'true' },
-        active > 0 && el('i', { style: `flex:${active}` }), revoked > 0 && (active > 0 ? el('i', { style: `flex:${revoked}` }) : el('i', { style: 'flex:1;background:var(--bad)' }))) : '',
-      el('ul', { class: 'key' },
-        el('li', {}, CC.status('', 'Active'), el('b', {}, active + pct(active))),
-        el('li', {}, CC.status('bad', 'Revoked'), el('b', {}, revoked + pct(revoked)))));
+    const svg = document.createElement('template');
+    svg.innerHTML = `<svg viewBox="0 0 150 150" aria-hidden="true"><g transform="rotate(-90 75 75)">` + (total
+      ? `<circle class="ok" cx="75" cy="75" r="60" stroke-dasharray="${length(active)} ${ring}"/>` +
+        `<circle class="bad" cx="75" cy="75" r="60" stroke-dasharray="${length(revoked)} ${ring}" stroke-dashoffset="${-active / total * ring}"/>`
+      : '<circle class="none" cx="75" cy="75" r="60"/>') +
+      `</g><text x="75" y="80">${Number(total)}</text><text x="75" y="97">certificates</text></svg>`;
+    $('statusChart').replaceChildren(el('div', { class: 'donut' }, svg.content.firstChild, el('ul', {},
+      el('li', {}, 'Active', el('b', {}, active + pct(active))),
+      el('li', { class: 'bad' }, 'Revoked', el('b', {}, revoked + pct(revoked))))));
   }
   async function overview() {
     await Promise.all([
@@ -70,11 +61,11 @@
         $('active').textContent = s.activeCertificates;
         $('revoked').textContent = s.revokedCertificates;
         $('mapped').textContent = s.mappedCertificates;
-        $('recent').replaceChildren(...(recent.length ? recent.map(c => el('li', {},
+        $('recent').replaceChildren(...(recent.length ? recent.slice(0, 5).map(c => el('li', {},
           el('b', {}, c.certificateId), state(c.revoked), el('small', {}, CC.date(c.issuedAt))))
           : [el('li', { class: 'empty' }, 'No certificates issued yet.')]));
       }).catch(e => say(e.message, 'bad')),
-      api('/api/admin/analytics').then(a => { monthBars(a.monthly); statusSplit(a.status); })
+      api('/api/admin/analytics').then(a => { monthBars(a.monthly); statusDonut(a.status); })
         .catch(e => { failed($('monthly'), e); failed($('statusChart'), e); })
     ]);
   }
@@ -101,7 +92,7 @@
   }
   function row(c) {
     const id = String(c.certificateId);
-    const button = (text, fn, extra = '') => el('button', { type: 'button', class: 'link-btn ' + extra, 'aria-label': `${text} ${id}`, onclick: fn }, text);
+    const button = (text, fn, extra = '') => el('button', { type: 'button', class: 'text-btn ' + extra, 'aria-label': `${text} ${id}`, onclick: fn }, text);
     return el('tr', {},
       el('td', { class: 'id' }, id),
       el('td', { class: 'date' }, CC.date(c.issuedAt, true)),
@@ -174,31 +165,43 @@
     try {
       const { events = [] } = await api('/api/admin/audit');
       const NAMES = { ISSUE: 'issued', REVOKE: 'revoked' };
-      $('events').replaceChildren(...(events.length ? events.map(e => {
+      const item = e => {
         let details = e.details;
         try { if (typeof details === 'string') details = JSON.parse(details); } catch (_) { details = null; }
-        const bad = e.action === 'REVOKE';
-        return el('li', { class: bad && 'bad' }, icon(bad ? 'ban' : 'check'),
+        return el('li', { class: e.action === 'REVOKE' && 'bad' },
           el('span', {}, el('b', {}, e.certificateId), ' ' + (NAMES[e.action] || String(e.action).toLowerCase())),
           el('time', { datetime: e.createdAt }, CC.date(e.createdAt, true)),
-          el('small', {}, [details?.title && details.studentEmail ? `${details.title} for ${details.studentEmail}. ` : '', 'By ' + (e.actor || 'system')]));
-      }) : [el('li', { class: 'empty' }, 'Issued and revoked certificates will be listed here.')]));
-    } catch (error) { failed($('events'), error); }
+          el('small', {}, (details?.title && details.studentEmail ? `${details.title} for ${details.studentEmail}. ` : '') + 'By ' + (e.actor || 'system')));
+      };
+      const none = () => el('li', { class: 'empty' }, 'Issued and revoked certificates will be listed here.');
+      $('events').replaceChildren(...(events.length ? events.map(item) : [none()]));
+      $('latest').replaceChildren(...(events.length ? events.slice(0, 5).map(item) : [none()]));
+    } catch (error) { failed($('events'), error); failed($('latest'), error); }
   }
 
   const refresh = () => Promise.all([overview(), registry(), audit()]);
 
-  document.querySelectorAll('.sign-out').forEach(b => b.addEventListener('click', async () => {
-    await CC.post('/api/auth/logout').catch(() => {});
-    location.href = '/admin/login.html';
-  }));
+  CC.signOut('/admin/login.html');
+  $('quickSearch').addEventListener('submit', event => {
+    event.preventDefault();
+    $('search').value = $('quickInput').value.trim();
+    $('filter').value = 'all';
+    page = 1;
+    registry();
+    location.hash = '#registry';
+  });
+  $('refresh').addEventListener('click', async event => {
+    const done = CC.busy(event.currentTarget, 'Refreshing…');
+    await refresh();
+    done();
+  });
 
   (async () => {
     route();
     try {
       const { user } = await api('/api/auth/me');
       if (user?.role !== 'admin') return void (location.href = '/admin/login.html');
-      $('who').textContent = user.email;
+      CC.account(user, 'Administrator');
       await refresh();
     } catch (error) { say(error.message, 'bad'); }
   })();

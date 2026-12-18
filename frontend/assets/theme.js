@@ -10,7 +10,7 @@
   };
   const apply = theme => {
     root.dataset.theme = theme;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#14211d' : '#ffffff');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#17263a' : '#ffffff');
     document.querySelectorAll('[data-theme-toggle]').forEach(button => {
       const label = theme === 'dark' ? 'Use light theme' : 'Use dark theme';
       button.setAttribute('aria-label', label);
@@ -20,6 +20,7 @@
   };
   const current = () => saved() || (media.matches ? 'dark' : 'light');
   apply(current());
+  try { if (localStorage.getItem('certichain-sidebar') === 'mini') root.dataset.side = 'mini'; } catch (_) { /* full sidebar */ }
   media.addEventListener?.('change', () => apply(current()));
   document.addEventListener('DOMContentLoaded', () => {
     apply(current());

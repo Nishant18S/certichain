@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Check an academic certificate by ID or by its original PDF.">
-  <title>Verify a certificate | CertiChain</title>
+  <title>Verify certificate | CertiChain</title>
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="/assets/app.css">
 </head>
@@ -15,55 +14,65 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-head">
     <div class="wrap">
-      <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="32" height="32">CertiChain</a>
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">C</span><span><b>CertiChain</b><small>Academic credentials</small></span></a>
       <nav class="site-nav" id="siteNav" aria-label="Main">
-        <a href="/verify/" aria-current="page">Verify a certificate</a>
-        <a href="/student/login.html">Students</a>
-        <a href="/admin/login.html">Administrators</a>
+        <a href="/">Home</a>
+        <a href="/#how-it-works">How it works</a>
+        <a href="/verify/" aria-current="page">Verify certificate</a>
+        <a href="/student/login.html">Student portal</a>
+        <a class="btn" href="/admin/login.html">Administrator</a>
       </nav>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Use dark theme"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
       <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="siteNav"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg></button>
     </div>
   </header>
 
-  <main id="main" class="wrap">
-    <div class="page-head">
-      <h1>Verify a certificate</h1>
-      <p>The ID shows whether a certificate was issued and is still active. Adding the PDF also confirms that the document is the original.</p>
-    </div>
+  <main id="main" class="wrap verify">
+    <header>
+      <p class="kicker">Open credential verification</p>
+      <h1>Verify academic <em>credentials with confidence.</em></h1>
+      <p>Check a certificate against its blockchain record. Search by certificate ID, or add the original PDF to verify its document hash too.</p>
+    </header>
     <div class="verify-grid">
-      <form class="panel form" id="verifyForm">
+      <form class="card form" id="verifyForm">
+        <div class="card-head" style="margin:0"><h2 style="margin:0">Verify a certificate</h2><span class="mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg></span></div>
         <div class="field">
           <label for="certificateId">Certificate ID</label>
-          <input class="input" id="certificateId" placeholder="CERT-2026-001" autocomplete="off" autocapitalize="characters" spellcheck="false" pattern="\s*[A-Za-z0-9_\-]{4,64}\s*" title="4 to 64 letters, numbers, hyphens or underscores" required>
-          <small>Printed on the certificate, or in its QR code link.</small>
+          <input class="input" id="certificateId" placeholder="e.g. CERT-2026-001" autocomplete="off" autocapitalize="characters" spellcheck="false" pattern="\s*[A-Za-z0-9_\-]{4,64}\s*" title="4 to 64 letters, numbers, hyphens or underscores" required>
         </div>
+        <p class="or">Optional document check</p>
         <div class="field">
-          <label for="certificatePdf">Original PDF (optional)</label>
+          <label for="certificatePdf">Original certificate PDF</label>
           <label class="drop">
               <input id="certificatePdf" type="file" accept="application/pdf,.pdf" aria-describedby="fileError">
               <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#file"></use></svg>
-              <span><b>Choose the certificate PDF</b><small>PDF, up to 8 MB</small></span>
+              <span><b>Choose or drop the PDF</b><small>PDF, up to 8 MB</small></span>
             </label>
-            <button class="link-btn drop-clear" type="button" hidden>Remove file</button>
-            <small class="status bad" id="fileError" role="alert"></small>
+            <button class="text-btn drop-clear" type="button" hidden>Remove file</button>
+            <small class="status" id="fileError" role="alert"></small>
         </div>
         <button class="btn full" id="verifyButton" type="submit">Verify certificate</button>
       </form>
       <div class="result" id="verificationResult" aria-live="polite">
-        <div class="result-wait">
-          <div data-seal="7c1e5b0a93d24f6688b1c07fa2e49d35"></div>
-          <p>The result will appear here, with the certificate’s details and its seal.</p>
-        </div>
+        <div class="result-empty"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#file"></use></svg><p>The verification result and certificate record will appear here.</p></div>
       </div>
     </div>
+    <p class="note"><b>Two separate checks</b>The ID confirms that a record exists on the permissioned ledger. Only the original PDF confirms that the document itself has not been changed.</p>
   </main>
 
   <footer class="site-foot">
-    <div class="wrap">
-      <p>CertiChain issues, stores and verifies academic certificates on a blockchain ledger.</p>
-      <nav aria-label="Footer"><a href="/verify/">Verify</a><a href="/student/login.html">Students</a><a href="/admin/login.html">Administrators</a></nav>
+    <div class="wrap cols">
+      <div class="about">
+        <a class="brand" href="/"><span class="mark" aria-hidden="true">C</span><span><b>CertiChain</b><small>Academic credentials</small></span></a>
+        <p>Blockchain-Based Academic Certificate Authentication and Management System.</p>
+      </div>
+      <nav aria-label="Platform"><h2>Platform</h2><ul>
+        <li><a href="/">Home</a></li><li><a href="/#how-it-works">How it works</a></li><li><a href="/verify/">Verify certificate</a></li></ul></nav>
+      <nav aria-label="Access"><h2>Access</h2><ul>
+        <li><a href="/student/login.html">Student sign in</a></li><li><a href="/student/login.html#register">Create student account</a></li><li><a href="/admin/login.html">Administrator</a></li></ul></nav>
+      <div class="plain"><h2>Built with</h2><ul><li>Hyperledger Fabric ledger</li><li>SHA-256 document hashing</li><li>QR code verification</li></ul></div>
     </div>
+    <div class="base"><div class="wrap"><p>© 2026 CertiChain. Academic credentials, made verifiable.</p></div></div>
   </footer>
 
   <script src="/assets/js/core.js"></script>
